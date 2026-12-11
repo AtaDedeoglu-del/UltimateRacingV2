@@ -176,7 +176,8 @@ private:
 	bool bPauseMenuOpen = false;
 
 	void UpdateTouchControls();
-	bool bTouchMode = false;
+	/** On by default on tablets / phones; on PC it switches on with the first touch */
+	bool bTouchMode = PLATFORM_IOS || PLATFORM_ANDROID;
 	uint32 TouchButtonsDown = 0;
 	float StartYaw = 0.0f;		// -URTouchTest
 	float StartBoost = 0.0f;

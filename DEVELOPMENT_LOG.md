@@ -205,3 +205,10 @@ W/S or RT/LT throttle/brake · A/D or left stick steer · Space/LB handbrake · 
 - Test hook -URTouchTest sends real touches through Slate's platform path (FSlateApplication::OnTouchStarted, the path Pixel Streaming uses): PASS x2 (122 / 78 km/h, steering 0.93 / 0.99, nitro 0.65 -> 0.05). Added ApplicationCore to the module dependencies for the input device mapper.
 - Repackaged D:\Unreal Projects\UltimateRacingV2_Packaged (Development) and started the stream. Start_Web_Stream.ps1 stops everything at once when started without a console (its Read-Host returns immediately); start the three processes directly in that case.
 - Not yet verified on a real iPad.
+
+## 2026-12-11 iPad (iOS) preparation
+- Goal: App Store release, built on a Mac (Apple requires Xcode). Nothing has been built or run on iOS yet.
+- DefaultEngine.ini: [IOSRuntimeSettings] app name "Ultimate Racing V2", bundle id com.atadedeoglu.ultimateracingv2 (change it if the Apple account wants another), landscape only, iPad + iPhone, Metal mobile renderer (bSupportsMetalMRT=False), automatic signing.
+- uproject: PixelStreaming2 limited to Win64 (it does not exist on iOS).
+- Code: touch buttons on by default on iOS/Android; template mobile widget disabled (our HUD draws the buttons); 24 animated people instead of 60 and 8 traffic cars instead of 12 on mobile.
+- Windows regression: unit 13/13, touch test PASS, free-roam test PASS.

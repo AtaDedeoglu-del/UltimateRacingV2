@@ -52,7 +52,7 @@ private:
 	void SpawnTraffic();
 
 	UPROPERTY(Config, EditAnywhere, Category = "Free Roam")
-	int32 NumTrafficCars = 12;
+	int32 NumTrafficCars = (PLATFORM_IOS || PLATFORM_ANDROID) ? 8 : 12;
 
 	UPROPERTY()
 	TObjectPtr<AURFreeRoamWorld> WorldGen;

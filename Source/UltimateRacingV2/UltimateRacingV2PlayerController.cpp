@@ -197,7 +197,8 @@ void AUltimateRacingV2PlayerController::SetupInputComponent()
 	// only spawn UI on local player controllers
 	if (IsLocalPlayerController())
 	{
-		if (ShouldUseTouchControls())
+		// Ultimate Racing draws its own touch buttons in the HUD (with nitro); the template widget only goes with the template UI
+		if (bUseLegacyTemplateUI && ShouldUseTouchControls())
 		{
 			// spawn the mobile controls widget
 			MobileControlsWidget = CreateWidget<UUserWidget>(this, MobileControlsWidgetClass);

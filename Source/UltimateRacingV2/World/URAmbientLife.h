@@ -61,7 +61,8 @@ protected:
 	TMap<FString, TObjectPtr<UInstancedStaticMeshComponent>> Groups;
 
 	/** Skinned people near the camera */
-	UPROPERTY(EditAnywhere, Category = "Life") int32 NumRealPeople = 60;
+	/** Animated skeletal people near the camera (fewer on tablets / phones) */
+	UPROPERTY(EditAnywhere, Category = "Life") int32 NumRealPeople = (PLATFORM_IOS || PLATFORM_ANDROID) ? 24 : 60;
 	UPROPERTY(EditAnywhere, Category = "Life") float RealPeopleRange = 7000.0f;
 
 	UPROPERTY() TArray<TObjectPtr<USkeletalMesh>> PeopleMeshes;
