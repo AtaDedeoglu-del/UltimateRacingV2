@@ -146,6 +146,14 @@ public:
 	void RequestRaceRestartFromMenu();
 	void ResetVehicleFromMenu();
 
+	/** On-screen touch buttons (shown after the first touch, e.g. an iPad playing through Pixel Streaming) */
+	enum class ETouchButton : uint8 { Left, Right, Gas, Brake, Drift, Nitro, Pause, Count };
+	bool IsTouchMode() const { return bTouchMode; }
+	bool IsTouchButtonDown(ETouchButton Button) const { return (TouchButtonsDown & (1u << static_cast<uint8>(Button))) != 0; }
+	/** Button rectangle in viewport pixels (Min, Max) */
+	static FBox2D GetTouchButtonRect(ETouchButton Button, const FVector2D& ViewportSize);
+	static const TCHAR* GetTouchButtonLabel(ETouchButton Button);
+
 	/** Server -> owning client: this player's race result; the client pays the reward into its local profile */
 	UFUNCTION(Client, Reliable)
 	void ClientReceiveRaceResult(const FURRaceResultReport& Report);
@@ -166,4 +174,11 @@ private:
 
 	TSharedPtr<class SURPauseMenu> PauseMenu;
 	bool bPauseMenuOpen = false;
+
+	void UpdateTouchControls();
+	bool bTouchMode = false;
+	uint32 TouchButtonsDown = 0;
+	float StartYaw = 0.0f;		// -URTouchTest
+	float StartBoost = 0.0f;
+	float SteerSeen = 0.0f;
 };

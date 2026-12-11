@@ -49,6 +49,9 @@ private:
 	void DrawResults(const AURRaceGameState* RaceState);
 	void DrawNotification();
 	void DrawHelp();
+	/** On-screen touch buttons (after the first touch) */
+	void DrawTouchControls();
+	bool IsTouchLayout() const;
 	void DrawCoins();
 	void HandleCoinsChanged(int32 NewBalance, int32 Delta);
 

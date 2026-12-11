@@ -215,6 +215,56 @@ void AURHUD::DrawStunts(const AUltimateRacingV2Pawn* Vehicle)
 	}
 }
 
+bool AURHUD::IsTouchLayout() const
+{
+	const AUltimateRacingV2PlayerController* PC = Cast<AUltimateRacingV2PlayerController>(PlayerOwner);
+	return PC && PC->IsTouchMode() && GetOwningPawn() != nullptr;
+}
+
+void AURHUD::DrawTouchControls()
+{
+	const AUltimateRacingV2PlayerController* PC = Cast<AUltimateRacingV2PlayerController>(PlayerOwner);
+	const AUltimateRacingV2Pawn* Vehicle = Cast<AUltimateRacingV2Pawn>(GetOwningPawn());
+	if (!PC || !Vehicle)
+	{
+		return;
+	}
+	using EButton = AUltimateRacingV2PlayerController::ETouchButton;
+	const FVector2D Viewport(Canvas->ClipX, Canvas->ClipY);
+	for (int32 Index = 0; Index < static_cast<int32>(EButton::Count); ++Index)
+	{
+		const EButton Button = static_cast<EButton>(Index);
+		const FBox2D Box = AUltimateRacingV2PlayerController::GetTouchButtonRect(Button, Viewport);
+		const bool bDown = PC->IsTouchButtonDown(Button);
+		FLinearColor Tint = URHUDColors::Accent;
+		if (Button == EButton::Gas) { Tint = URHUDColors::Good; }
+		else if (Button == EButton::Brake) { Tint = URHUDColors::Bad; }
+		else if (Button == EButton::Nitro) { Tint = FLinearColor(0.2f, 0.75f, 1.0f); }
+		const FVector2D Size = Box.GetSize();
+		DrawRect(FLinearColor(0.01f, 0.012f, 0.02f, bDown ? 0.7f : 0.38f), Box.Min.X, Box.Min.Y, Size.X, Size.Y);
+		if (bDown)
+		{
+			DrawRect(FLinearColor(Tint.R, Tint.G, Tint.B, 0.35f), Box.Min.X, Box.Min.Y, Size.X, Size.Y);
+		}
+		// outline
+		const float T = FMath::Max(2.0f, 3.0f * UIScale);
+		const FLinearColor Edge(Tint.R, Tint.G, Tint.B, bDown ? 1.0f : 0.7f);
+		DrawRect(Edge, Box.Min.X, Box.Min.Y, Size.X, T);
+		DrawRect(Edge, Box.Min.X, Box.Max.Y - T, Size.X, T);
+		DrawRect(Edge, Box.Min.X, Box.Min.Y, T, Size.Y);
+		DrawRect(Edge, Box.Max.X - T, Box.Min.Y, T, Size.Y);
+		// nitro button fills up with the tank
+		if (Button == EButton::Nitro)
+		{
+			const float Fill = Size.Y * FMath::Clamp(Vehicle->GetBoostAmount(), 0.0f, 1.0f);
+			DrawRect(FLinearColor(Tint.R, Tint.G, Tint.B, 0.25f), Box.Min.X, Box.Max.Y - Fill, Size.X, Fill);
+		}
+		const bool bArrow = Button == EButton::Left || Button == EButton::Right;
+		DrawTextAligned(AUltimateRacingV2PlayerController::GetTouchButtonLabel(Button), FLinearColor(1.0f, 1.0f, 1.0f, bDown ? 1.0f : 0.85f),
+			Box.GetCenter().X, Box.GetCenter().Y, bArrow ? LargeFont : SmallFont, (bArrow ? 2.6f : 1.5f) * UIScale, 0.5f, 0.5f);
+	}
+}
+
 void AURHUD::DrawHUD()
 {
 	Super::DrawHUD();
@@ -234,7 +284,10 @@ void AURHUD::DrawHUD()
 	if (Vehicle)
 	{
 		DrawSpeedometer(Vehicle);
-		DrawDrivingStatus(Vehicle);
+		if (!IsTouchLayout())
+		{
+			DrawDrivingStatus(Vehicle);
+		}
 	}
 
 	if (RaceState)
@@ -258,7 +311,11 @@ void AURHUD::DrawHUD()
 	DrawCoins();
 	DrawNotification();
 
-	if (bShowHelp)
+	if (IsTouchLayout())
+	{
+		DrawTouchControls();
+	}
+	else if (bShowHelp)
 	{
 		DrawHelp();
 	}
@@ -364,9 +421,13 @@ void AURHUD::DrawTextAligned(const FString& Text, const FLinearColor& Color, flo
 
 void AURHUD::DrawSpeedometer(const AUltimateRacingV2Pawn* Vehicle)
 {
-	const float S = UIScale;
+	// with touch buttons in both bottom corners the dial moves to the bottom centre, a bit smaller
+	const bool bTouch = IsTouchLayout();
+	const float S = UIScale * (bTouch ? 0.62f : 1.0f);
 	const float Radius = 165.0f * S;
-	const FVector2D Centre(Canvas->ClipX - 70.0f * S - Radius, Canvas->ClipY - 60.0f * S - Radius);
+	const FVector2D Centre = bTouch
+		? FVector2D(Canvas->ClipX * 0.5f, Canvas->ClipY - 45.0f * S - Radius)
+		: FVector2D(Canvas->ClipX - 70.0f * S - Radius, Canvas->ClipY - 60.0f * S - Radius);
 	const bool bMetric = Vehicle->GetDrivingSettings().bMetricUnits;
 
 	// dial background

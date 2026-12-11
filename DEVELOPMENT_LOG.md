@@ -199,3 +199,9 @@ W/S or RT/LT throttle/brake · A/D or left stick steer · Space/LB handbrake · 
 - FURUpgrades::MakeRandomLivery: random paint (shop colours, greys, any hue), finish, rims, aero kit; cosmetic only. Rivals never share a paint colour (redraw if within 0.12 of one already used). Free-roam traffic also gets random paint (no aero).
 - -URSeed=N makes the rival draw repeatable.
 - Tests: unit 13/13 (catalog test now checks 100 cars, 12+ per class, 200 random liveries legal and never black). Race with 11 AI: PASS x3 (AI resets 5/6/5 with a full 12-car grid), 11 distinct cars and paints, rendered 155.9 fps avg at 1280x720. Menu test PASS (bought the new Pico Spark). Free-roam test PASS.
+
+## 2026-12-11 Touch controls (iPad via web stream)
+- On-screen buttons drawn by the HUD, read from raw multi-touch state in the player controller (several fingers at once): steer left / right and drift bottom-left; gas (tall), brake and nitro bottom-right; pause top centre. They switch on with the first touch; the speedometer moves to the bottom centre and the driving-status panel hides. Inputs are pushed only when a button changes, so keyboard / controller still work alongside.
+- Test hook -URTouchTest sends real touches through Slate's platform path (FSlateApplication::OnTouchStarted, the path Pixel Streaming uses): PASS x2 (122 / 78 km/h, steering 0.93 / 0.99, nitro 0.65 -> 0.05). Added ApplicationCore to the module dependencies for the input device mapper.
+- Repackaged D:\Unreal Projects\UltimateRacingV2_Packaged (Development) and started the stream. Start_Web_Stream.ps1 stops everything at once when started without a console (its Read-Host returns immediately); start the three processes directly in that case.
+- Not yet verified on a real iPad.

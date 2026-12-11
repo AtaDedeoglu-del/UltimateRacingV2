@@ -38,7 +38,7 @@ public class UltimateRacingV2 : ModuleRules
 			"UltimateRacingV2/Variant_TimeTrial/UI"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] { });
+		PrivateDependencyModuleNames.AddRange(new string[] { "ApplicationCore" });
 
 		// Ultimate Racing V2 game systems live under Core/, Vehicles/, Camera/, Race/, AI/, UI/ and Tests/
 		// and are included relative to the module root (e.g. #include "Race/URRaceTrack.h").
